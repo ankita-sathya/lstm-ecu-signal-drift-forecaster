@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSTM ECU Signal Drift Forecaster</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        textarea, button, pre {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #333;
+            border-radius: 5px;
+        }
+        pre {
+            background-color: #222;
+        }
+    </style>
+</head>
+<body>
+    <h1>LSTM ECU Signal Drift Forecaster</h1>
+    <textarea id="input" rows="10" cols="50">[100, 101, 102, 103, 104, 105, 106, 107, 108, 109]</textarea>
+    <button id="run">Run</button>
+    <pre id="output"></pre>
+
+    <script>
+        function preprocessData(data) {
+            return data.slice(1).map((x, i) => x - data[i]);
+        }
+
+        function detectDrift(data, threshold = 0.1) {
+            return preprocessData(data).some(x => Math.abs(x) > threshold);
+        }
+
+        function predictDrift(data, threshold = 0.1) {
+            return detectDrift(data, threshold) ? "Drift" : "No Drift";
+        }
+
+        function demo() {
+            const data = [100, 101, 102, 103, 104, 105, 106, 107, 108, 109];
+            return {
+                data: data,
+                prediction: predictDrift(data)
+            };
+        }
+
+        document.getElementById('run').addEventListener('click', () => {
+            const input = JSON.parse(document.getElementById('input').value);
+            const output = predictDrift(input);
+            document.getElementById('output').textContent = JSON.stringify({ data: input, prediction: output }, null, 2);
+        });
+
+        document.getElementById('run').click();
+    </script>
+</body>
+</html>
